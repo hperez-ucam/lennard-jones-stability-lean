@@ -1,0 +1,121 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb{R}}
+\title{A lower bound of $-9.1773$ for the Lennard-Jones energy per particle in three dimensions, verified in Lean}
+\author{Horacio P\'erez-S\'anchez\\[4pt]
+\normalsize Structural Bioinformatics and High Performance Computing Research Group (BIO-HPC),\\
+\normalsize HiTech Innovation Hub, UCAM Universidad Cat\'olica de Murcia, 30107 Murcia, Spain\\[3pt]
+\normalsize \href{mailto:hperez@ucam.edu}{hperez@ucam.edu} \quad ORCID \href{https://orcid.org/0000-0003-4468-7898}{0000-0003-4468-7898}}
+\date{16 December 2026 \quad (HPS:2612.001, version 1)}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the Lennard-Jones potential $V(r)=r^{-12}-2r^{-6}$ we prove that any $N$ distinct points of $\R^3$ have energy at least $-9.1773\,N$. The best published constant we know of is $-14.316$ (Yuhjtman, 2015). The face-centred cubic crystal attains $-8.6098$ per particle, so the remaining gap is less than $0.57$. The proof uses the linear programming method of Cohn, Elkies and Kumar. An explicit function of positive type lies below $V$, and its value at the origin gives the constant. The two inequalities it must satisfy become the non-negativity of two integer polynomials. The complete proof, including the Fourier analysis, is formalized in Lean~4 with Mathlib and uses only the three standard axioms.
+\end{abstract}
+
+\section{Result}
+Let $V(r)=r^{-12}-2r^{-6}$, whose minimum is $V(1)=-1$. In the usual units, $V(r)$ is the potential $4\varepsilon[(\sigma/\rho)^{12}-(\sigma/\rho)^{6}]$ divided by $\varepsilon$, with $\rho=2^{1/6}\sigma r$.
+
+\begin{theorem}\label{main}
+For every $N$ and all distinct $x_1,\dots,x_N\in\R^3$,
+\[ \sum_{1\le i<j\le N}V(|x_i-x_j|)\;\ge\;-9.1773\,N. \]
+\end{theorem}
+
+The smallest $B$ with $\sum_{i<j}V\ge -BN$ for all configurations is the \emph{stability constant} of the potential. Schachinger, Addis, Bomze and Schoen~\cite{SABS} and then Yuhjtman~\cite{Y} bounded it by $41.66$ and $14.316$. Large pieces of the optimally scaled face-centred cubic crystal give $B\ge 8.6098$. Hence
+\[ 8.6098\le B\le 9.1773 . \]
+Theorem~\ref{main} assumes no minimal distance between the points, no periodicity and no density.
+
+\paragraph{Consequence for the gas phase.} Yuhjtman~\cite{Y} quotes the estimate $|\lambda|\le 1/(e^{\beta B+1}\tilde C(\beta))$ for the convergence of the Mayer series, where $\tilde C(\beta)$ does not depend on $B$. Replacing $14.316$ by $9.1773$ enlarges that region by the factor $e^{5.1387\,\beta}$, with $\beta$ in units of $1/\varepsilon$.
+
+\paragraph{Relation to earlier work.} The method is not new. Bounds of this kind go back to the stability criterion by functions of positive type~\cite{Ruelle}, to Cohn and Elkies~\cite{CE} for sphere packing and to Cohn and Kumar~\cite{CK} for energy. Colbrook~\cite{C} recently used it for the \emph{planar} Lennard-Jones potential and obtained the exact constant. What we add is an explicit certificate in three dimensions and its formal verification. We searched citation indexes, arXiv and the web on 16 December 2026 and found no earlier three-dimensional bound below $14.316$. That search cannot exclude one.
+
+\section{Proof}
+\begin{lemma}\label{lp}
+Let $W\ge0$ be a continuous function on $[0,\infty)$ with $\int_0^\infty k^2W(k)\,dk<\infty$, and put
+\[ H(x)=\int_{\R^3}W(|\xi|)\cos(x\cdot\xi)\,d\xi . \]
+If $c>0$, $s>0$ and $H(x)\le c\,V(s|x|)$ for all $x\ne0$, then $\sum_{i<j}V(|x_i-x_j|)\ge-\dfrac{H(0)}{2c}\,N$ for all distinct $x_1,\dots,x_N$.
+\end{lemma}
+\begin{proof}
+Put $y_i=x_i/s$. Since $\cos(a-b)=\cos a\cos b+\sin a\sin b$,
+\[ \sum_{i,j}H(y_i-y_j)=\int_{\R^3} W(|\xi|)\Big[\big(\textstyle\sum_i\cos y_i\cdot\xi\big)^2+\big(\sum_i\sin y_i\cdot\xi\big)^2\Big]d\xi\ \ge0 . \]
+The diagonal terms contribute $N\,H(0)$. The others contribute at most $2c\sum_{i<j}V(|x_i-x_j|)$.
+\end{proof}
+
+\begin{lemma}\label{radial}
+If also $\int_0^\infty k\,W(k)\,dk<\infty$, then for $r=|x|>0$
+\[ H(x)=\frac{4\pi}{r}\int_0^\infty k\sin(rk)\,W(k)\,dk,\qquad H(0)=4\pi\int_0^\infty k^2W(k)\,dk . \]
+\end{lemma}
+\begin{proof}
+Rotate $x$ to the first axis and integrate first over the planes $\xi_1=z$. The integral over such a plane is $2\pi\int_{|z|}^\infty kW(k)\,dk$. Exchange the order of integration and use $\int_{-k}^{k}\cos(rz)\,dz=2\sin(rk)/r$. The second formula is integration in polar coordinates.
+\end{proof}
+
+\paragraph{The certificate.} Take $s=11/10$, $D=10^{31}$ and
+\[ W(k)=e^{-k}k^2p(k),\qquad p(k)=\sum_{n=0}^{22}a_nk^n, \]
+with the integers $a_n$ of Table~\ref{coef}. Define polynomials $S_m,C_m$ in $Y=r^2$ by $(1+ir)^m=C_m(Y)+ir\,S_m(Y)$. From
+\[ \int_0^\infty k^{m}e^{-k}\sin(rk)\,dk=m!\,\frac{r\,S_{m+1}(r^2)}{(1+r^2)^{m+1}} \]
+and Lemma~\ref{radial} we get
+\[ \frac{H(x)}{4\pi}=\sum_{n=0}^{22}a_n\,(n+3)!\,\frac{S_{n+4}(Y)}{(1+Y)^{n+4}},\qquad \frac{H(0)}{4\pi}=\sum_{n=0}^{22}a_n\,(n+4)! . \]
+
+Apply Lemma~\ref{lp} with $c=4\pi D$. Two conditions remain.
+\begin{itemize}
+\item[(A)] $W\ge0$, that is, $p(k)\ge0$ for $k\ge0$.
+\item[(B)] $H(x)\le4\pi D\,V(s|x|)$. After multiplication by $11^{12}Y^6(1+Y)^{26}>0$ this says $Q(Y)\ge0$ for $Y>0$, where
+\[ Q(Y)=D\,(10^{12}-2\cdot10^6\cdot11^6\,Y^3)(1+Y)^{26}-11^{12}\,Y^6\sum_{n=0}^{22}a_n(n+3)!\,S_{n+4}(Y)(1+Y)^{22-n}. \]
+\end{itemize}
+Both $p$ and $Q$ have integer coefficients. To show that such a polynomial $f$ is non-negative on an interval $[\alpha,\beta)$, substitute $x=(\alpha+\beta u)/(1+u)$ with $u\ge0$ and clear denominators. It is enough that every coefficient in $u$ is non-negative. On $[\alpha,\infty)$ use $x=\alpha+u$. Thirteen cut points suffice for $p$ and twelve for $Q$; the code lists them.
+
+Finally, exact arithmetic gives
+\[ \frac{H(0)}{2\cdot4\pi D}=\frac1{2D}\sum_{n=0}^{22}a_n(n+4)!=9.177267\ldots<9.1773 , \]
+and Theorem~\ref{main} follows. \qed
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{rr@{\qquad}rr}\toprule $n$ & $a_n$ & $n$ & $a_n$\\\midrule
+0 & $1253371652113744613576539064865$ & 12 & $36790175998618343794311081$ \\
+1 & $728692167645114106420822581866$ & 13 & $-3503620896905849136455407$ \\
+2 & $363339471537705936707143852233$ & 14 & $259569471580564109321100$ \\
+3 & $-288382889239565910687085622518$ & 15 & $-14892026889272682059089$ \\
+4 & $406266078134794326468879649746$ & 16 & $656221546153793605809$ \\
+5 & $-358965950418926811502321450867$ & 17 & $-21915153130036043919$ \\
+6 & $225315164782707862211658493786$ & 18 & $543022730769622367$ \\
+7 & $-104005946049155880192910879259$ & 19 & $-9646952953368680$ \\
+8 & $35960866118480584145807773595$ & 20 & $115902057588780$ \\
+9 & $-9464809620195864117953979224$ & 21 & $-841842249371$ \\
+10 & $1917190077839288785678371536$ & 22 & $2787014737$ \\
+11 & $-301032708195255246180995496$ & & \\
+\bottomrule\end{tabular}
+\caption{Coefficients of $p$. The common denominator is $D=10^{31}$.}\label{coef}
+\end{table}
+
+\paragraph{How the certificate was found.} We minimized $H(0)$ by floating-point linear programming over the coefficients of $p$, imposing (A) and (B) on a grid with a small margin, and rounded the result. This search is not part of the proof. Larger families did not go below about $9.13$ in our numerical experiments, so closing the gap to $8.61$ seems to need a different idea.
+
+\section{Formal verification}
+The statement proved in Lean~4.35.0 with Mathlib is
+\begin{small}\begin{verbatim}
+theorem lennard_jones_stability (N : Nat) (x : Fin N -> EuclideanSpace Real (Fin 3))
+    (hx : Function.Injective x) :
+    -(9.1773 : Real) * N <=
+      sum i, sum j in Finset.Ioi i,
+        (1 / dist (x i) (x j) ^ 12 - 2 / dist (x i) (x j) ^ 6)
+\end{verbatim}\end{small}
+\noindent(with ASCII replacing some symbols). The development covers both lemmas, the integral formulas and the polynomial inequalities. The last are evaluated by the Lean kernel through a positivity test that is itself proved correct. The proof contains no \texttt{sorry}, does not use \texttt{native\_decide}, and depends only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. All modules were also replayed with \texttt{leanchecker}. As a control, the kernel rejects the same certificate for the constant $9.1772$.
+
+\paragraph{Code.} The Lean sources, the certificate and the script that converts it to integers are at \url{https://github.com/hperez-ucam/lennard-jones-stability-lean}.
+
+\paragraph{Author contribution and use of AI.} The exploration was conceived by the author: to search theoretical chemistry for open problems that can be reduced to finite certificates and settled by machine-checked proof, following recent work of this kind in combinatorics. The author directed the search and chose which problems to pursue. Claude (Anthropic), an AI system, worked under that direction. It surveyed the candidate problems, proposed the bound and the method, computed the certificate, wrote the Lean proof and drafted this note. The author takes responsibility for the content. The note has not been peer reviewed.
+
+\begin{thebibliography}{9}\small
+\bibitem{CE} H.~Cohn and N.~Elkies, New upper bounds on sphere packings~I, \emph{Ann.\ of Math.}\ 157 (2003), 689--714.
+\bibitem{CK} H.~Cohn and A.~Kumar, Universally optimal distribution of points on spheres, \emph{J.\ Amer.\ Math.\ Soc.}\ 20 (2007), 99--148.
+\bibitem{C} M.~J.~Colbrook, The bulk energy of the planar Lennard--Jones potential, preprint, 31 October 2026, \href{https://doi.org/10.5281/zenodo.23835693}{doi:10.5281/zenodo.23835693}.
+\bibitem{Ruelle} D.~Ruelle, \emph{Statistical Mechanics: Rigorous Results}, Benjamin, New York, 1969.
+\bibitem{SABS} W.~Schachinger, B.~Addis, I.~M.~Bomze and F.~Schoen, New results for molecular formation under pairwise potential minimization, \emph{Comput.\ Optim.\ Appl.}\ 38 (2007), 329--349.
+\bibitem{Y} S.~A.~Yuhjtman, A sensible estimate for the stability constant of the Lennard-Jones potential, \emph{J.\ Stat.\ Phys.}\ 160 (2015), 1684--1695.
+\end{thebibliography}
+\end{document}
