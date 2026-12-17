@@ -13,11 +13,11 @@
 \normalsize Structural Bioinformatics and High Performance Computing Research Group (BIO-HPC),\\
 \normalsize HiTech Innovation Hub, UCAM Universidad Cat\'olica de Murcia, 30107 Murcia, Spain\\[3pt]
 \normalsize \href{mailto:hperez@ucam.edu}{hperez@ucam.edu} \quad ORCID \href{https://orcid.org/0000-0003-4468-7898}{0000-0003-4468-7898}}
-\date{16 December 2026 \quad (HPS:2612.001, version 1)}
+\date{17 December 2026 \quad (HPS:2612.001, version 2)}
 \begin{document}
 \maketitle
 \begin{abstract}
-For the Lennard-Jones potential $V(r)=r^{-12}-2r^{-6}$ we prove that any $N$ distinct points of $\R^3$ have energy at least $-9.1773\,N$. The best published constant we know of is $-14.316$ (Yuhjtman, 2015). The face-centred cubic crystal attains $-8.6098$ per particle, so the remaining gap is less than $0.57$. The proof uses the linear programming method of Cohn, Elkies and Kumar. An explicit function of positive type lies below $V$, and its value at the origin gives the constant. The two inequalities it must satisfy become the non-negativity of two integer polynomials. The complete proof, including the Fourier analysis, is formalized in Lean~4 with Mathlib and uses only the three standard axioms.
+For the Lennard-Jones potential $V(r)=r^{-12}-2r^{-6}$ we prove that any $N$ distinct points of $\R^3$ have energy at least $-9.1773\,N$. The best published constant we know of is $-14.316$ (Yuhjtman, 2015). The hexagonal close-packed crystal attains $-8.6111$ per particle, so the remaining gap is less than $0.57$. The proof uses the linear programming method of Cohn, Elkies and Kumar. An explicit function of positive type lies below $V$, and its value at the origin gives the constant. The two inequalities it must satisfy become the non-negativity of two integer polynomials. The complete proof, including the Fourier analysis, is formalized in Lean~4 with Mathlib and uses only the three standard axioms.
 \end{abstract}
 
 \section{Result}
@@ -28,8 +28,8 @@ For every $N$ and all distinct $x_1,\dots,x_N\in\R^3$,
 \[ \sum_{1\le i<j\le N}V(|x_i-x_j|)\;\ge\;-9.1773\,N. \]
 \end{theorem}
 
-The smallest $B$ with $\sum_{i<j}V\ge -BN$ for all configurations is the \emph{stability constant} of the potential. Schachinger, Addis, Bomze and Schoen~\cite{SABS} and then Yuhjtman~\cite{Y} bounded it by $41.66$ and $14.316$. Large pieces of the optimally scaled face-centred cubic crystal give $B\ge 8.6098$. Hence
-\[ 8.6098\le B\le 9.1773 . \]
+The smallest $B$ with $\sum_{i<j}V\ge -BN$ for all configurations is the \emph{stability constant} of the potential. Schachinger, Addis, Bomze and Schoen~\cite{SABS} and then Yuhjtman~\cite{Y} bounded it by $41.66$ and $14.316$. Large pieces of an optimally scaled crystal bound $B$ from below. Numerically, the energy per particle is $-8.6102$ for the face-centred cubic crystal and $-8.6111$ for the hexagonal close-packed one. Hence
+\[ 8.611\le B\le 9.1773 . \]
 Theorem~\ref{main} assumes no minimal distance between the points, no periodicity and no density.
 
 \paragraph{Consequence for the gas phase.} Yuhjtman~\cite{Y} quotes the estimate $|\lambda|\le 1/(e^{\beta B+1}\tilde C(\beta))$ for the convergence of the Mayer series, where $\tilde C(\beta)$ does not depend on $B$. Replacing $14.316$ by $9.1773$ enlarges that region by the factor $e^{5.1387\,\beta}$, with $\beta$ in units of $1/\varepsilon$.
@@ -109,6 +109,8 @@ theorem lennard_jones_stability (N : Nat) (x : Fin N -> EuclideanSpace Real (Fin
 \paragraph{Code.} The Lean sources, the certificate and the script that converts it to integers are at \url{https://github.com/hperez-ucam/lennard-jones-stability-lean}.
 
 \paragraph{Author contribution and use of AI.} The exploration was conceived by the author: to search theoretical chemistry for open problems that can be reduced to finite certificates and settled by machine-checked proof, following recent work of this kind in combinatorics. The author directed the search and chose which problems to pursue. Claude (Anthropic), an AI system, worked under that direction. It surveyed the candidate problems, proposed the bound and the method, computed the certificate, wrote the Lean proof and drafted this note. The author takes responsibility for the content. The note has not been peer reviewed.
+
+\paragraph{Changes in version 2.} Version 1 gave $-8.6098$ for the face-centred cubic crystal. That value came from a truncated lattice sum. The correct value is $-8.6102$, and we now also quote the hexagonal close-packed crystal, which is slightly lower. The theorem, the certificate and the Lean proof are unchanged.
 
 \begin{thebibliography}{9}\small
 \bibitem{CE} H.~Cohn and N.~Elkies, New upper bounds on sphere packings~I, \emph{Ann.\ of Math.}\ 157 (2003), 689--714.

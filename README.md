@@ -4,7 +4,7 @@ For `V(r) = r⁻¹² − 2r⁻⁶` (minimum −1 at r = 1) and any `N` distinct 
 
 **Σ V(|xᵢ − xⱼ|) ≥ −9.1773 · N**
 
-The best published constant we know of is −14.316 (Yuhjtman, 2015). The face-centred cubic crystal attains −8.6098 per particle.
+The best published constant we know of is −14.316 (Yuhjtman, 2015). The hexagonal close-packed crystal attains −8.6111 per particle and the face-centred cubic one −8.6102 (numerical lattice sums).
 
 The statement to read is `lennard_jones_stability` in [LJStability/Audit.lean](LJStability/Audit.lean). It uses Mathlib notions only. The written proof is in [paper.pdf](paper.pdf).
 
